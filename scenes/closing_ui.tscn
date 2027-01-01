@@ -1,0 +1,311 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/closing_ui.gd" id="1_ui"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_top"]
+bg_color = Color(0.145098, 0.223529, 0.278431, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.294118, 0.419608, 0.490196, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.109804, 0.160784, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.235294, 0.333333, 0.4, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="ClosingUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ui")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0705882, 0.105882, 0.141176, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="MainVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopBar" type="PanelContainer" parent="Margin/MainVBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top")
+
+[node name="TopBarMargin" type="MarginContainer" parent="Margin/MainVBox/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 6
+
+[node name="TopBarRow" type="HBoxContainer" parent="Margin/MainVBox/TopBar/TopBarMargin"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="DayLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 21
+text = "Day: 1"
+vertical_alignment = 1
+
+[node name="PhaseLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 21
+text = "Phase: closing"
+vertical_alignment = 1
+
+[node name="CashLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.95, 0.68, 1)
+theme_override_font_sizes/font_size = 21
+text = "Cash: $150.00"
+vertical_alignment = 1
+
+[node name="RepLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 21
+text = "Shop Rep: 25"
+vertical_alignment = 1
+
+[node name="WeatherLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 21
+text = "Today: Clear Skies"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="CoolerPanel" type="PanelContainer" parent="Margin/MainVBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="CoolerMargin" type="MarginContainer" parent="Margin/MainVBox/Body/CoolerPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="CoolerVBox" type="VBoxContainer" parent="Margin/MainVBox/Body/CoolerPanel/CoolerMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CoolerTitle" type="Label" parent="Margin/MainVBox/Body/CoolerPanel/CoolerMargin/CoolerVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "Cooler Reveal"
+
+[node name="RevealScroll" type="ScrollContainer" parent="Margin/MainVBox/Body/CoolerPanel/CoolerMargin/CoolerVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RevealList" type="VBoxContainer" parent="Margin/MainVBox/Body/CoolerPanel/CoolerMargin/CoolerVBox/RevealScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SummaryLabel" type="Label" parent="Margin/MainVBox/Body/CoolerPanel/CoolerMargin/CoolerVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.74, 0.83, 1)
+theme_override_font_sizes/font_size = 14
+text = "Trips resolved: 0"
+autowrap_mode = 3
+
+[node name="SidePanel" type="PanelContainer" parent="Margin/MainVBox/Body"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="SideMargin" type="MarginContainer" parent="Margin/MainVBox/Body/SidePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="SideVBox" type="VBoxContainer" parent="Margin/MainVBox/Body/SidePanel/SideMargin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TomorrowTitle" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "Tomorrow's Weather"
+
+[node name="TomorrowWeatherLabel" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.99, 1)
+theme_override_font_sizes/font_size = 14
+text = "Forecast loading..."
+autowrap_mode = 3
+
+[node name="Divider1" type="ColorRect" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.2, 0.298039, 0.360784, 1)
+
+[node name="BragTitle" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "Brag Wall (Polaroids)"
+
+[node name="BragWallLabel" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 13
+text = "No trophy Polaroids yet."
+autowrap_mode = 3
+
+[node name="Divider2" type="ColorRect" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.2, 0.298039, 0.360784, 1)
+
+[node name="OrderTitle" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "Night Stock Order"
+
+[node name="OrderStatusLabel" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "Order live bait now; it arrives and is paid for from cash up front."
+autowrap_mode = 3
+
+[node name="MinnowRow" type="HBoxContainer" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MinnowsLabel" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox/MinnowRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 14
+text = "Minnows ($2.00/lb)"
+
+[node name="MinnowSpin" type="SpinBox" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox/MinnowRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+min_value = 0.5
+max_value = 100.0
+step = 0.5
+value = 2.0
+suffix = " lb"
+
+[node name="BuyMinnowsButton" type="Button" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox/MinnowRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Buy"
+
+[node name="NightcrawlerRow" type="HBoxContainer" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NightcrawlersLabel" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox/NightcrawlerRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 14
+text = "Nightcrawlers ($1.50/lb)"
+
+[node name="NightcrawlerSpin" type="SpinBox" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox/NightcrawlerRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 32)
+layout_mode = 2
+min_value = 0.5
+max_value = 100.0
+step = 0.5
+value = 2.0
+suffix = " lb"
+
+[node name="BuyNightcrawlersButton" type="Button" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox/NightcrawlerRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Buy"
+
+[node name="PendingOrdersLabel" type="Label" parent="Margin/MainVBox/Body/SidePanel/SideMargin/SideVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.73, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+text = "Pending orders: none"
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StartNextDayButton" type="Button" parent="Margin/MainVBox/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Start Next Day"

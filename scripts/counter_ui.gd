@@ -6,6 +6,8 @@ extends Control
 const CatalogData = preload("res://data/catalog.gd")
 const Sim = preload("res://scripts/sim_engine.gd")
 
+const CLOSING_SCENE: String = "res://scenes/closing_ui.tscn"
+
 ## Placeholder flat price per lure until a lure pricing catalog exists.
 const LURE_PRICE: float = 6.0
 const SHIFT_STATUS_DEFAULT_COLOR: Color = Color(0.92, 0.95, 0.98, 1.0)
@@ -35,6 +37,7 @@ const SHIFT_STATUS_DONE_COLOR: Color = Color(0.55, 0.95, 0.6, 1.0)
 @onready var stock_label: Label = %StockLabel
 @onready var as_is_button: Button = %AsIsButton
 @onready var push_button: Button = %PushButton
+@onready var go_to_closing_button: Button = %GoToClosingButton
 @onready var reset_button: Button = %ResetButton
 
 
@@ -44,6 +47,7 @@ func _ready() -> void:
 	_populate_bait_options()
 	as_is_button.pressed.connect(_on_as_is_pressed)
 	push_button.pressed.connect(_on_push_pressed)
+	go_to_closing_button.pressed.connect(_on_go_to_closing_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
 	_refresh_all()
 
@@ -96,6 +100,13 @@ func _on_push_pressed() -> void:
 	)
 	if not message.is_empty():
 		result_label.text = message
+
+
+func _on_go_to_closing_pressed() -> void:
+	if GameState.pending_trips.size() < GameState.daily_customers.size():
+		return
+	GameState.phase = "closing"
+	get_tree().change_scene_to_file(CLOSING_SCENE)
 
 
 func _on_reset_pressed() -> void:
@@ -156,6 +167,7 @@ func _load_customer(index: int, total: int) -> void:
 	]
 	shift_status_label.add_theme_color_override("font_color", SHIFT_STATUS_DEFAULT_COLOR)
 	_set_controls_disabled(false)
+	go_to_closing_button.disabled = true
 
 
 func _show_shift_complete(total: int) -> void:
@@ -169,6 +181,7 @@ func _show_shift_complete(total: int) -> void:
 	shift_status_label.text = "Shift Complete (%d trips queued for Phase 3)" % total
 	shift_status_label.add_theme_color_override("font_color", SHIFT_STATUS_DONE_COLOR)
 	_set_controls_disabled(true)
+	go_to_closing_button.disabled = false
 
 
 func _refresh_stock_label() -> void:

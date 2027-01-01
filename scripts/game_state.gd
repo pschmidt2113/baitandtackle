@@ -4,6 +4,7 @@ extends Node
 ## Field names and schemas follow docs/DATA_CONTRACT.md exactly.
 
 const CatalogData = preload("res://data/catalog.gd")
+const Sim = preload("res://scripts/sim_engine.gd")
 
 const STARTING_CASH: float = 150.0
 const STARTING_SHOP_REP: int = 25
@@ -24,6 +25,7 @@ var daily_customers: Array[Dictionary] = []
 var pending_trips: Array[Dictionary] = []
 var buddy_queue: Array[Dictionary] = []
 var brag_wall: Array[Dictionary] = []
+var closing_applied: bool = false
 var upgrades: Dictionary = {
 	"aerator": false,
 	"precision_scale": false,
@@ -64,6 +66,7 @@ func reset_run() -> void:
 	pending_trips.clear()
 	buddy_queue.clear()
 	brag_wall.clear()
+	closing_applied = false
 	upgrades = {
 		"aerator": false,
 		"precision_scale": false,
@@ -73,6 +76,101 @@ func reset_run() -> void:
 
 func lure_stock_key(body_id: String, color_id: String) -> String:
 	return "%s_%s" % [body_id, color_id]
+
+
+## Applies resolved Trip Results (docs/DATA_CONTRACT.md) once per closing phase.
+func apply_trip_results(results: Array[Dictionary]) -> void:
+	for result in results:
+		shop_rep = clampi(shop_rep + int(result.get("rep_delta", 0)), 0, 100)
+
+		var buddy_bonus: int = int(result.get("buddy_bonus", 0))
+		var buddy_tier: String = str(result.get("tier", "rookie"))
+		for i in buddy_bonus:
+			buddy_queue.append({
+				"arrive_day": day + 1 + (i % 2),
+				"tier": buddy_tier,
+			})
+
+		if bool(result.get("brag_polaroid", false)):
+			brag_wall.append({
+				"day": day,
+				"angler_name": str(result.get("angler_name", "Angler")),
+				"tier": str(result.get("tier", "rookie")),
+				"fish_id": str(result.get("fish_id", "")),
+				"catch_weight_lb": float(result.get("catch_weight_lb", 0.0)),
+				"reaction_line": str(result.get("reaction_line", "")),
+			})
+
+
+## Buys live bait into pending_orders, deducting wholesale cost from cash.
+func order_bait(bait_id: String, lbs: float) -> bool:
+	var entry: Dictionary = CatalogData.LIVE_BAIT.get(bait_id, {})
+	if entry.is_empty() or lbs <= 0.0:
+		return false
+	var cost: float = snappedf(lbs * float(entry.get("unit_cost", 0.0)), 0.01)
+	if cost > cash + 0.0001:
+		return false
+	cash = snappedf(cash - cost, 0.01)
+	pending_orders[bait_id] = snappedf(float(pending_orders.get(bait_id, 0.0)) + lbs, 0.01)
+	return true
+
+
+## Moves tomorrow_weather into current_weather and rolls a fresh forecast.
+func roll_weather_forward() -> void:
+	current_weather = tomorrow_weather.duplicate(true)
+	if current_weather.is_empty():
+		current_weather = CatalogData.WEATHER["clear"].duplicate(true)
+	pinned_rumor = str(current_weather.get("rumor_hint", ""))
+
+	var weather_ids: Array = CatalogData.WEATHER.keys()
+	var next_id: String = str(weather_ids[randi() % weather_ids.size()])
+	tomorrow_weather = CatalogData.WEATHER[next_id].duplicate(true)
+
+
+## Closes the day: receives orders, advances the day, rolls weather, ticks
+## freshness, rebuilds customers (including due buddies), and returns to counter.
+func start_next_day() -> void:
+	for bait_id in pending_orders:
+		var lbs: float = float(pending_orders[bait_id])
+		if lbs > 0.0:
+			stock[str(bait_id)] = snappedf(float(stock.get(str(bait_id), 0.0)) + lbs, 0.01)
+	pending_orders = {}
+
+	day += 1
+	pending_trips.clear()
+	roll_weather_forward()
+	freshness = Sim.tick_freshness(freshness, bool(upgrades.get("aerator", false)))
+	_rebuild_daily_customers()
+	phase = "counter"
+	closing_applied = false
+
+
+func _rebuild_daily_customers() -> void:
+	var customers: Array[Dictionary] = _build_seed_customers()
+	var still_waiting: Array[Dictionary] = []
+	for entry in buddy_queue:
+		if int(entry.get("arrive_day", 0)) <= day:
+			customers.append(_build_buddy_customer(entry, customers.size()))
+		else:
+			still_waiting.append(entry)
+	buddy_queue = still_waiting
+	daily_customers = customers
+
+
+func _build_buddy_customer(entry: Dictionary, index: int) -> Dictionary:
+	var tier: String = str(entry.get("tier", "rookie"))
+	var seeds: Array[Dictionary] = _build_seed_customers()
+	var template: Dictionary = {}
+	for seed in seeds:
+		if str(seed.get("tier", "")) == tier:
+			template = seed.duplicate(true)
+			break
+	if template.is_empty():
+		template = seeds[0].duplicate(true)
+	template["id"] = "cust_buddy_%d_%d" % [day, index]
+	template["name"] = "%s Buddy" % tier.capitalize()
+	template["patience_stage"] = 0
+	return template
 
 
 func _build_seed_customers() -> Array[Dictionary]:
