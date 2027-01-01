@@ -34,6 +34,7 @@ const SHIFT_STATUS_DONE_COLOR: Color = Color(0.55, 0.95, 0.6, 1.0)
 
 @onready var shift_status_label: Label = %ShiftStatusLabel
 @onready var result_label: Label = %ResultLabel
+@onready var pinned_rumor_label: Label = %PinnedRumorLabel
 @onready var stock_label: Label = %StockLabel
 @onready var as_is_button: Button = %AsIsButton
 @onready var push_button: Button = %PushButton
@@ -117,6 +118,7 @@ func _on_reset_pressed() -> void:
 
 func _refresh_all() -> void:
 	_refresh_top_bar()
+	_refresh_pinned_rumor()
 	var total: int = GameState.daily_customers.size()
 	var served: int = GameState.pending_trips.size()
 	if served >= total:
@@ -124,6 +126,13 @@ func _refresh_all() -> void:
 	else:
 		_load_customer(served, total)
 	_refresh_stock_label()
+
+
+func _refresh_pinned_rumor() -> void:
+	if GameState.pinned_rumor.is_empty():
+		pinned_rumor_label.text = "Pinned Rumor: None pinned today."
+	else:
+		pinned_rumor_label.text = "Pinned Rumor: %s" % GameState.pinned_rumor
 
 
 func _refresh_top_bar() -> void:

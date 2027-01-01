@@ -6,7 +6,7 @@ extends Control
 const CatalogData = preload("res://data/catalog.gd")
 const Sim = preload("res://scripts/sim_engine.gd")
 
-const COUNTER_SCENE: String = "res://scenes/counter_ui.tscn"
+const PREP_SCENE: String = "res://scenes/prep_ui.tscn"
 
 @onready var day_label: Label = %DayLabel
 @onready var phase_label: Label = %PhaseLabel
@@ -275,4 +275,4 @@ func _buy_bait(bait_id: String, lbs: float) -> void:
 
 func _on_start_next_day_pressed() -> void:
 	GameState.start_next_day()
-	get_tree().change_scene_to_file(COUNTER_SCENE)
+	get_tree().change_scene_to_file(PREP_SCENE)

@@ -1,0 +1,417 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/prep_ui.gd" id="1_ui"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_top"]
+bg_color = Color(0.145098, 0.223529, 0.278431, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.294118, 0.419608, 0.490196, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.109804, 0.160784, 0.2, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.235294, 0.333333, 0.4, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="PrepUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ui")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0705882, 0.105882, 0.141176, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="MainVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopBar" type="PanelContainer" parent="Margin/MainVBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top")
+
+[node name="TopBarMargin" type="MarginContainer" parent="Margin/MainVBox/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 6
+
+[node name="TopBarRow" type="HBoxContainer" parent="Margin/MainVBox/TopBar/TopBarMargin"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="DayLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 21
+text = "Day: 1"
+vertical_alignment = 1
+
+[node name="PhaseLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 21
+text = "Phase: prep"
+vertical_alignment = 1
+
+[node name="CashLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.95, 0.68, 1)
+theme_override_font_sizes/font_size = 21
+text = "Cash: $150.00"
+vertical_alignment = 1
+
+[node name="RepLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 21
+text = "Shop Rep: 25"
+vertical_alignment = 1
+
+[node name="WeatherLabel" type="Label" parent="Margin/MainVBox/TopBar/TopBarMargin/TopBarRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.78, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 21
+text = "Weather: Clear Skies (clear)"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="LeftColumn" type="VBoxContainer" parent="Margin/MainVBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="OrderPanel" type="PanelContainer" parent="Margin/MainVBox/Body/LeftColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="OrderMargin" type="MarginContainer" parent="Margin/MainVBox/Body/LeftColumn/OrderPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="OrderVBox" type="VBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/OrderPanel/OrderMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="OrderTitle" type="Label" parent="Margin/MainVBox/Body/LeftColumn/OrderPanel/OrderMargin/OrderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Incoming Stock Order"
+
+[node name="OrderRow" type="HBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/OrderPanel/OrderMargin/OrderVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OrderLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/OrderPanel/OrderMargin/OrderVBox/OrderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.94, 0.99, 1)
+theme_override_font_sizes/font_size = 17
+text = "No pending deliveries."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="UnpackOrderButton" type="Button" parent="Margin/MainVBox/Body/LeftColumn/OrderPanel/OrderMargin/OrderVBox/OrderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+disabled = true
+text = "Unpack Order"
+
+[node name="OrderStatusLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/OrderPanel/OrderMargin/OrderVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.74, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "Deliveries paid for last night arrive here each morning."
+autowrap_mode = 3
+
+[node name="FreshnessPanel" type="PanelContainer" parent="Margin/MainVBox/Body/LeftColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="FreshnessMargin" type="MarginContainer" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="FreshnessVBox" type="VBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FreshnessTitle" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Live-Bait Tank Freshness"
+
+[node name="FreshnessHint" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.74, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "Scoop dead bait: -0.50 lb stock for +8 freshness (max 100)."
+autowrap_mode = 3
+
+[node name="MinnowsBlock" type="VBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="MinnowsRow" type="HBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/MinnowsBlock"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MinnowsNameLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/MinnowsBlock/MinnowsRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.99, 1)
+theme_override_font_sizes/font_size = 17
+text = "Minnows"
+vertical_alignment = 1
+
+[node name="MinnowFreshnessBar" type="ProgressBar" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/MinnowsBlock/MinnowsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 88.0
+show_percentage = false
+
+[node name="MinnowFreshnessLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/MinnowsBlock/MinnowsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Freshness: 88 / 100"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ScoopMinnowsButton" type="Button" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/MinnowsBlock/MinnowsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Scoop Dead Bait"
+
+[node name="MinnowsStockLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/MinnowsBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.74, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "Stock: 20.00 lb"
+
+[node name="NightcrawlersBlock" type="VBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="NightcrawlersRow" type="HBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/NightcrawlersBlock"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="NightcrawlersNameLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/NightcrawlersBlock/NightcrawlersRow"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.99, 1)
+theme_override_font_sizes/font_size = 17
+text = "Nightcrawlers"
+vertical_alignment = 1
+
+[node name="NightcrawlerFreshnessBar" type="ProgressBar" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/NightcrawlersBlock/NightcrawlersRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 92.0
+show_percentage = false
+
+[node name="NightcrawlerFreshnessLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/NightcrawlersBlock/NightcrawlersRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Freshness: 92 / 100"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ScoopNightcrawlersButton" type="Button" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/NightcrawlersBlock/NightcrawlersRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Scoop Dead Bait"
+
+[node name="NightcrawlerStockLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox/NightcrawlersBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.74, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "Stock: 20.00 lb"
+
+[node name="FreshnessStatusLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/FreshnessPanel/FreshnessMargin/FreshnessVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.74, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "Tanks look steady this morning."
+autowrap_mode = 3
+
+[node name="ConditionsPanel" type="PanelContainer" parent="Margin/MainVBox/Body/LeftColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="ConditionsMargin" type="MarginContainer" parent="Margin/MainVBox/Body/LeftColumn/ConditionsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="ConditionsVBox" type="VBoxContainer" parent="Margin/MainVBox/Body/LeftColumn/ConditionsPanel/ConditionsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ConditionsTitle" type="Label" parent="Margin/MainVBox/Body/LeftColumn/ConditionsPanel/ConditionsMargin/ConditionsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Morning Conditions"
+
+[node name="ConditionsLabel" type="Label" parent="Margin/MainVBox/Body/LeftColumn/ConditionsPanel/ConditionsMargin/ConditionsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.94, 0.99, 1)
+theme_override_font_sizes/font_size = 16
+text = "Weather: Clear Skies (clear)
+Water Clarity: clear  |  Pressure: rising  |  Water Temp: 78 F"
+autowrap_mode = 3
+
+[node name="RightColumn" type="VBoxContainer" parent="Margin/MainVBox/Body"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="RumorPanel" type="PanelContainer" parent="Margin/MainVBox/Body/RightColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="RumorMargin" type="MarginContainer" parent="Margin/MainVBox/Body/RightColumn/RumorPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="RumorVBox" type="VBoxContainer" parent="Margin/MainVBox/Body/RightColumn/RumorPanel/RumorMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RumorTitle" type="Label" parent="Margin/MainVBox/Body/RightColumn/RumorPanel/RumorMargin/RumorVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 20
+text = "Rumor Board"
+
+[node name="RumorHint" type="Label" parent="Margin/MainVBox/Body/RightColumn/RumorPanel/RumorMargin/RumorVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.74, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "Three notes from the dock. Pin one to carry it to the counter."
+autowrap_mode = 3
+
+[node name="RumorScroll" type="ScrollContainer" parent="Margin/MainVBox/Body/RightColumn/RumorPanel/RumorMargin/RumorVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RumorList" type="VBoxContainer" parent="Margin/MainVBox/Body/RightColumn/RumorPanel/RumorMargin/RumorVBox/RumorScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="PinnedStatusLabel" type="Label" parent="Margin/MainVBox/Body/RightColumn/RumorPanel/RumorMargin/RumorVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = "Pinned Rumor:"
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PrepHintLabel" type="Label" parent="Margin/MainVBox/ActionRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "Unpack deliveries, freshen the tanks, and pin a rumor before you open the store."
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="OpenStoreButton" type="Button" parent="Margin/MainVBox/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Open Store"

@@ -10,6 +10,8 @@ const STARTING_CASH: float = 150.0
 const STARTING_SHOP_REP: int = 25
 const LURE_STOCK_PER_COMBO: int = 4
 const BAIT_STOCK_LB: float = 20.0
+const SCOOP_STOCK_LB: float = 0.5
+const SCOOP_FRESHNESS_BOOST: int = 8
 
 var day: int = 1
 var phase: String = "prep"
@@ -115,6 +117,34 @@ func order_bait(bait_id: String, lbs: float) -> bool:
 	return true
 
 
+## Delivers pending_orders into stock and clears the order. Called from Prep.
+## Returns the received {bait_id: lbs} copy so the UI can report what arrived.
+func receive_pending_orders() -> Dictionary:
+	var received: Dictionary = pending_orders.duplicate(true)
+	for bait_id in received:
+		var lbs: float = float(received[bait_id])
+		if lbs > 0.0:
+			var key: String = str(bait_id)
+			stock[key] = snappedf(float(stock.get(key, 0.0)) + lbs, 0.01)
+	pending_orders = {}
+	return received
+
+
+## Trims a little live bait to cull dead ones, nudging freshness up. Called from Prep.
+func scoop_dead_bait(bait_id: String) -> bool:
+	if not CatalogData.LIVE_BAIT.has(bait_id):
+		return false
+	var in_stock: float = float(stock.get(bait_id, 0.0))
+	if in_stock + 0.0001 < SCOOP_STOCK_LB:
+		return false
+	var current: int = int(freshness.get(bait_id, 0))
+	if current >= 100:
+		return false
+	stock[bait_id] = snappedf(in_stock - SCOOP_STOCK_LB, 0.01)
+	freshness[bait_id] = clampi(current + SCOOP_FRESHNESS_BOOST, 0, 100)
+	return true
+
+
 ## Moves tomorrow_weather into current_weather and rolls a fresh forecast.
 func roll_weather_forward() -> void:
 	current_weather = tomorrow_weather.duplicate(true)
@@ -127,21 +157,16 @@ func roll_weather_forward() -> void:
 	tomorrow_weather = CatalogData.WEATHER[next_id].duplicate(true)
 
 
-## Closes the day: receives orders, advances the day, rolls weather, ticks
-## freshness, rebuilds customers (including due buddies), and returns to counter.
+## Closes the day: advances the day, rolls weather, ticks freshness, rebuilds
+## customers (including due buddies), and lands in Prep. Pending orders are left
+## untouched so they arrive as deliveries and are unpacked via receive_pending_orders().
 func start_next_day() -> void:
-	for bait_id in pending_orders:
-		var lbs: float = float(pending_orders[bait_id])
-		if lbs > 0.0:
-			stock[str(bait_id)] = snappedf(float(stock.get(str(bait_id), 0.0)) + lbs, 0.01)
-	pending_orders = {}
-
 	day += 1
 	pending_trips.clear()
 	roll_weather_forward()
 	freshness = Sim.tick_freshness(freshness, bool(upgrades.get("aerator", false)))
 	_rebuild_daily_customers()
-	phase = "counter"
+	phase = "prep"
 	closing_applied = false
 
 
