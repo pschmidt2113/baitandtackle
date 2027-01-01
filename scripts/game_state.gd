@@ -12,6 +12,12 @@ const LURE_STOCK_PER_COMBO: int = 4
 const BAIT_STOCK_LB: float = 20.0
 const SCOOP_STOCK_LB: float = 0.5
 const SCOOP_FRESHNESS_BOOST: int = 8
+const PATIENCE_STAGE_MAX: int = 2
+const UPGRADE_COSTS: Dictionary = {
+	"aerator": 80.0,
+	"precision_scale": 55.0,
+	"coffee_urn": 40.0,
+}
 
 var day: int = 1
 var phase: String = "prep"
@@ -102,6 +108,34 @@ func apply_trip_results(results: Array[Dictionary]) -> void:
 				"catch_weight_lb": float(result.get("catch_weight_lb", 0.0)),
 				"reaction_line": str(result.get("reaction_line", "")),
 			})
+
+
+## Buys a one-time shop upgrade from the exact upgrades dictionary keys.
+func buy_upgrade(upgrade_id: String) -> bool:
+	if not upgrades.has(upgrade_id) or bool(upgrades.get(upgrade_id, false)):
+		return false
+	var cost: float = float(UPGRADE_COSTS.get(upgrade_id, -1.0))
+	if cost < 0.0 or cash + 0.0001 < cost:
+		return false
+	cash = snappedf(cash - cost, 0.01)
+	upgrades[upgrade_id] = true
+	return true
+
+
+func upgrade_cost(upgrade_id: String) -> float:
+	return float(UPGRADE_COSTS.get(upgrade_id, 0.0))
+
+
+## Advances an angler's soft patience one step, capped at stage 2.
+func advance_patience_stage(angler: Dictionary) -> int:
+	var next_stage: int = clampi(int(angler.get("patience_stage", 0)) + 1, 0, PATIENCE_STAGE_MAX)
+	angler["patience_stage"] = next_stage
+	return next_stage
+
+
+## Clears per-customer patience tension once a sale is rung up.
+func reset_patience_stage(angler: Dictionary) -> void:
+	angler["patience_stage"] = 0
 
 
 ## Buys live bait into pending_orders, deducting wholesale cost from cash.

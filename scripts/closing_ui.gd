@@ -27,6 +27,14 @@ const PREP_SCENE: String = "res://scenes/prep_ui.tscn"
 @onready var buy_nightcrawlers_button: Button = %BuyNightcrawlersButton
 @onready var start_next_day_button: Button = %StartNextDayButton
 
+@onready var aerator_label: Label = %AeratorLabel
+@onready var aerator_button: Button = %AeratorButton
+@onready var precision_scale_label: Label = %PrecisionScaleLabel
+@onready var precision_scale_button: Button = %PrecisionScaleButton
+@onready var coffee_urn_label: Label = %CoffeeUrnLabel
+@onready var coffee_urn_button: Button = %CoffeeUrnButton
+@onready var upgrade_status_label: Label = %UpgradeStatusLabel
+
 var resolved_results: Array[Dictionary] = []
 
 
@@ -40,6 +48,9 @@ func _ready() -> void:
 	buy_minnows_button.pressed.connect(_on_buy_minnows_pressed)
 	buy_nightcrawlers_button.pressed.connect(_on_buy_nightcrawlers_pressed)
 	start_next_day_button.pressed.connect(_on_start_next_day_pressed)
+	aerator_button.pressed.connect(_on_buy_upgrade_pressed.bind("aerator"))
+	precision_scale_button.pressed.connect(_on_buy_upgrade_pressed.bind("precision_scale"))
+	coffee_urn_button.pressed.connect(_on_buy_upgrade_pressed.bind("coffee_urn"))
 
 	_build_reveal_list()
 	_refresh_all()
@@ -174,6 +185,7 @@ func _refresh_all() -> void:
 	_refresh_tomorrow_weather()
 	_refresh_brag_wall()
 	_refresh_orders()
+	_refresh_upgrades()
 
 
 func _refresh_top_bar() -> void:
@@ -276,3 +288,88 @@ func _buy_bait(bait_id: String, lbs: float) -> void:
 func _on_start_next_day_pressed() -> void:
 	GameState.start_next_day()
 	get_tree().change_scene_to_file(PREP_SCENE)
+
+
+func _refresh_upgrades() -> void:
+	var rows: Array[Dictionary] = [
+		{
+			"id": "aerator",
+			"name": "Aerator",
+			"description": "overnight freshness decay 12 -> 4",
+			"label": aerator_label,
+			"button": aerator_button,
+		},
+		{
+			"id": "precision_scale",
+			"name": "Precision Scale",
+			"description": "0.05 lb weigh-ins, +2 match when dialed in",
+			"label": precision_scale_label,
+			"button": precision_scale_button,
+		},
+		{
+			"id": "coffee_urn",
+			"name": "Coffee Urn",
+			"description": "+1 patience cushion during Counter",
+			"label": coffee_urn_label,
+			"button": coffee_urn_button,
+		},
+	]
+	for row in rows:
+		var upgrade_id: String = str(row["id"])
+		var owned: bool = bool(GameState.upgrades.get(upgrade_id, false))
+		var cost: float = GameState.upgrade_cost(upgrade_id)
+		var label: Label = row["label"]
+		var button: Button = row["button"]
+		if owned:
+			label.text = "%s - Owned: %s" % [str(row["name"]), str(row["description"])]
+			label.add_theme_color_override("font_color", Color(0.55, 0.95, 0.6, 1.0))
+			button.text = "Owned"
+			button.disabled = true
+		else:
+			label.text = "%s - $%.2f: %s" % [str(row["name"]), cost, str(row["description"])]
+			label.add_theme_color_override("font_color", Color(0.86, 0.92, 0.97, 1.0))
+			button.text = "Buy $%.2f" % cost
+			button.disabled = false
+
+
+func _on_buy_upgrade_pressed(upgrade_id: String) -> void:
+	var display_name: String = _upgrade_display_name(upgrade_id)
+	if bool(GameState.upgrades.get(upgrade_id, false)):
+		upgrade_status_label.text = "%s is already owned." % display_name
+	elif GameState.buy_upgrade(upgrade_id):
+		upgrade_status_label.text = "Bought %s for $%.2f - %s." % [
+			display_name,
+			GameState.upgrade_cost(upgrade_id),
+			_upgrade_effect_note(upgrade_id),
+		]
+	else:
+		upgrade_status_label.text = "Cannot buy %s: need $%.2f (cash $%.2f)." % [
+			display_name,
+			GameState.upgrade_cost(upgrade_id),
+			GameState.cash,
+		]
+	_refresh_top_bar()
+	_refresh_upgrades()
+
+
+func _upgrade_display_name(upgrade_id: String) -> String:
+	match upgrade_id:
+		"aerator":
+			return "Aerator"
+		"precision_scale":
+			return "Precision Scale"
+		"coffee_urn":
+			return "Coffee Urn"
+	return upgrade_id.capitalize()
+
+
+func _upgrade_effect_note(upgrade_id: String) -> String:
+	match upgrade_id:
+		"aerator":
+			var owned_aerator: bool = bool(GameState.upgrades.get("aerator", false))
+			return "aerator active=%s, next overnight tick decays 4/night" % str(owned_aerator)
+		"precision_scale":
+			return "Counter weigh-ins now step 0.05 lb with +2 match when dialed in"
+		"coffee_urn":
+			return "Counter pushes now get a +1 patience cushion"
+	return "upgrade recorded"

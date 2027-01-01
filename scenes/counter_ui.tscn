@@ -195,6 +195,38 @@ theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
 theme_override_font_sizes/font_size = 17
 text = "Plan Lure: Crankbait / Black & Blue"
 
+[node name="PatienceRow" type="HBoxContainer" parent="Margin/MainVBox/CustomerCard/CardMargin/CardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PatienceLabel" type="Label" parent="Margin/MainVBox/CustomerCard/CardMargin/CardVBox/PatienceRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
+theme_override_font_sizes/font_size = 17
+text = "Patience: Chill (0/2)"
+vertical_alignment = 1
+
+[node name="PatienceBar" type="ProgressBar" parent="Margin/MainVBox/CustomerCard/CardMargin/CardVBox/PatienceRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 2.0
+step = 1.0
+value = 0.0
+show_percentage = false
+
+[node name="PatienceHintLabel" type="Label" parent="Margin/MainVBox/CustomerCard/CardMargin/CardVBox/PatienceRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "Coffee Urn: +1 patience cushion"
+vertical_alignment = 1
+
 [node name="Divider" type="ColorRect" parent="Margin/MainVBox/CustomerCard/CardMargin/CardVBox"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
@@ -358,9 +390,79 @@ theme_override_font_sizes/font_size = 18
 disabled = true
 text = "Go to Closing"
 
+[node name="FieldGuideButton" type="Button" parent="Margin/MainVBox/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Field Guide"
+
 [node name="ResetButton" type="Button" parent="Margin/MainVBox/ActionRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Reset Shift"
+
+[node name="FieldGuidePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -494.0
+offset_top = 84.0
+offset_right = -24.0
+offset_bottom = -96.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="GuideMargin" type="MarginContainer" parent="FieldGuidePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="GuideVBox" type="VBoxContainer" parent="FieldGuidePanel/GuideMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GuideHeaderRow" type="HBoxContainer" parent="FieldGuidePanel/GuideMargin/GuideVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GuideTitle" type="Label" parent="FieldGuidePanel/GuideMargin/GuideVBox/GuideHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 20
+text = "Field Guide"
+
+[node name="CloseFieldGuideButton" type="Button" parent="FieldGuidePanel/GuideMargin/GuideVBox/GuideHeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Close"
+
+[node name="GuideScroll" type="ScrollContainer" parent="FieldGuidePanel/GuideMargin/GuideVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="FieldGuideList" type="VBoxContainer" parent="FieldGuidePanel/GuideMargin/GuideVBox/GuideScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="GuideFooterLabel" type="Label" parent="FieldGuidePanel/GuideMargin/GuideVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.73, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+text = "Read-only reference from catalog.gd - weather, clarity, depth, bodies, colors, bait."
+autowrap_mode = 3

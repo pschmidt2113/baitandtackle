@@ -12,6 +12,16 @@ const CLOSING_SCENE: String = "res://scenes/closing_ui.tscn"
 const LURE_PRICE: float = 6.0
 const SHIFT_STATUS_DEFAULT_COLOR: Color = Color(0.92, 0.95, 0.98, 1.0)
 const SHIFT_STATUS_DONE_COLOR: Color = Color(0.55, 0.95, 0.6, 1.0)
+const PATIENCE_STAGE_NAMES: Array[String] = ["Chill", "Antsy", "Leveled Off"]
+const PATIENCE_PENALTY_REP_PER_STAGE: int = 10
+const COFFEE_URN_CUSHION_STAGES: int = 1
+const PRECISION_SCALE_STEP: float = 0.05
+const DEFAULT_WEIGHT_STEP: float = 0.25
+const PRECISION_SCALE_TOLERANCE: float = 0.05
+const PRECISION_SCALE_MATCH_BONUS: int = 2
+const PATIENCE_CHILL_COLOR: Color = Color(0.55, 0.95, 0.6, 1.0)
+const PATIENCE_ANTSY_COLOR: Color = Color(0.98, 0.82, 0.38, 1.0)
+const PATIENCE_LEVELED_COLOR: Color = Color(0.95, 0.48, 0.42, 1.0)
 
 @onready var day_label: Label = %DayLabel
 @onready var phase_label: Label = %PhaseLabel
@@ -26,6 +36,9 @@ const SHIFT_STATUS_DONE_COLOR: Color = Color(0.55, 0.95, 0.6, 1.0)
 @onready var target_fish_label: Label = %TargetFishLabel
 @onready var request_label: Label = %RequestLabel
 @onready var plan_lure_label: Label = %PlanLureLabel
+@onready var patience_label: Label = %PatienceLabel
+@onready var patience_bar: ProgressBar = %PatienceBar
+@onready var patience_hint_label: Label = %PatienceHintLabel
 
 @onready var body_option: OptionButton = %BodyOption
 @onready var color_option: OptionButton = %ColorOption
@@ -40,16 +53,27 @@ const SHIFT_STATUS_DONE_COLOR: Color = Color(0.55, 0.95, 0.6, 1.0)
 @onready var push_button: Button = %PushButton
 @onready var go_to_closing_button: Button = %GoToClosingButton
 @onready var reset_button: Button = %ResetButton
+@onready var field_guide_button: Button = %FieldGuideButton
+@onready var field_guide_panel: PanelContainer = %FieldGuidePanel
+@onready var field_guide_list: VBoxContainer = %FieldGuideList
+@onready var close_field_guide_button: Button = %CloseFieldGuideButton
+
+var _patience_fill_style: StyleBoxFlat = StyleBoxFlat.new()
 
 
 func _ready() -> void:
 	_populate_body_options()
 	_populate_color_options()
 	_populate_bait_options()
+	_setup_patience_bar_style()
+	_build_field_guide()
+	_configure_upgrade_effects()
 	as_is_button.pressed.connect(_on_as_is_pressed)
 	push_button.pressed.connect(_on_push_pressed)
 	go_to_closing_button.pressed.connect(_on_go_to_closing_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
+	field_guide_button.pressed.connect(_on_field_guide_toggle_pressed)
+	close_field_guide_button.pressed.connect(_on_field_guide_close_pressed)
 	_refresh_all()
 
 
@@ -79,28 +103,35 @@ func _on_push_pressed() -> void:
 		"body_id": _selected_option_id(body_option),
 		"color_id": _selected_option_id(color_option),
 	}
-	var sold_lure: Dictionary
-	var followed_advice: bool
-	var headline: String
-	if Sim.roll_persuasion(customer, GameState.shop_rep):
-		sold_lure = chosen_lure
-		followed_advice = true
-		headline = "%s accepted your recommendation!" % angler_name
-	else:
-		sold_lure = Dictionary(customer.get("plan_lure", {})).duplicate(true)
-		followed_advice = false
-		headline = "%s passed on the recommendation and stuck with their plan." % angler_name
+	var prior_stage: int = clampi(int(customer.get("patience_stage", 0)), 0, 2)
+	var cushion: int = COFFEE_URN_CUSHION_STAGES if bool(GameState.upgrades.get("coffee_urn", false)) else 0
+	var effective_stage: int = maxi(0, prior_stage - cushion)
+	var adjusted_rep: int = GameState.shop_rep - effective_stage * PATIENCE_PENALTY_REP_PER_STAGE
+	# Pushing always nudges the soft patience gauge, even when it works.
+	GameState.advance_patience_stage(customer)
+	if Sim.roll_persuasion(customer, adjusted_rep):
+		var headline: String = "%s accepted your recommendation!" % angler_name
+		var message: String = _complete_sale(
+			customer,
+			chosen_lure,
+			_selected_bait_id(),
+			weight_spin.value,
+			true,
+			headline
+		)
+		if not message.is_empty():
+			result_label.text = message
+		return
 
-	var message: String = _complete_sale(
-		customer,
-		sold_lure,
-		_selected_bait_id(),
-		weight_spin.value,
-		followed_advice,
-		headline
-	)
-	if not message.is_empty():
-		result_label.text = message
+	# Declining a push never kicks the angler out; they stay and can be rung up as-is.
+	var new_stage: int = clampi(int(customer.get("patience_stage", 0)), 0, 2)
+	var stage_name: String = PATIENCE_STAGE_NAMES[new_stage]
+	result_label.text = "%s isn't sold on that recommendation yet. Patience is now %s - push again at lower odds or ring up as-is." % [
+		angler_name,
+		stage_name,
+	]
+	_refresh_patience()
+	_refresh_stock_label()
 
 
 func _on_go_to_closing_pressed() -> void:
@@ -125,6 +156,7 @@ func _refresh_all() -> void:
 		_show_shift_complete(total)
 	else:
 		_load_customer(served, total)
+	_refresh_patience()
 	_refresh_stock_label()
 
 
@@ -241,12 +273,25 @@ func _complete_sale(
 
 	var fish_id: String = str(customer.get("target_fish_id", ""))
 	var fish: Dictionary = CatalogData.FISH.get(fish_id, {})
-	var match_score: int = Sim.calculate_match_score(
+	var base_match_score: int = Sim.calculate_match_score(
 		sold_lure,
 		sold_bait_id,
 		GameState.current_weather,
 		fish
 	)
+	var match_score: int = base_match_score
+	var precision_note: String = ""
+	if bool(GameState.upgrades.get("precision_scale", false)):
+		var requested_lb: float = float(customer.get("requested_weight_lb", 0.0))
+		var weight_delta: float = absf(weighed_lb - requested_lb)
+		if requested_lb > 0.0 and weight_delta <= PRECISION_SCALE_TOLERANCE + 0.0001:
+			match_score = clampi(base_match_score + PRECISION_SCALE_MATCH_BONUS, 0, 100)
+			precision_note = " Precision scale: %.2f lb off request, +%d match." % [
+				weight_delta,
+				PRECISION_SCALE_MATCH_BONUS,
+			]
+		else:
+			precision_note = " Precision scale: %.2f lb off request." % weight_delta
 	var bait_entry: Dictionary = CatalogData.LIVE_BAIT.get(sold_bait_id, {})
 	var sale_total: float = snappedf(LURE_PRICE + weighed_lb * float(bait_entry.get("sell_price", 0.0)), 0.01)
 
@@ -263,9 +308,11 @@ func _complete_sale(
 		"match_score": match_score,
 		"sale_total": sale_total,
 	})
+	# Ringing up clears this angler's soft tension before the next customer steps up.
+	GameState.reset_patience_stage(customer)
 
 	_refresh_all()
-	return "%s Sold %s + %.2f lb %s - $%.2f (match %d, followed_advice=%s)." % [
+	return "%s Sold %s + %.2f lb %s - $%.2f (match %d, followed_advice=%s).%s" % [
 		headline,
 		lure_name,
 		weighed_lb,
@@ -273,7 +320,123 @@ func _complete_sale(
 		sale_total,
 		match_score,
 		str(followed_advice),
+		precision_note,
 	]
+
+
+func _setup_patience_bar_style() -> void:
+	var bg_style := StyleBoxFlat.new()
+	bg_style.bg_color = Color(0.090196, 0.137255, 0.180392, 1.0)
+	bg_style.set_corner_radius_all(4)
+	_patience_fill_style.set_corner_radius_all(4)
+	patience_bar.add_theme_stylebox_override("background", bg_style)
+	patience_bar.add_theme_stylebox_override("fill", _patience_fill_style)
+
+
+func _configure_upgrade_effects() -> void:
+	var has_scale: bool = bool(GameState.upgrades.get("precision_scale", false))
+	weight_spin.step = PRECISION_SCALE_STEP if has_scale else DEFAULT_WEIGHT_STEP
+	var has_urn: bool = bool(GameState.upgrades.get("coffee_urn", false))
+	patience_hint_label.visible = has_urn
+	patience_hint_label.text = "Coffee Urn: +%d patience cushion" % COFFEE_URN_CUSHION_STAGES
+
+
+func _refresh_patience() -> void:
+	var customer: Dictionary = _current_customer()
+	if customer.is_empty():
+		patience_label.text = "Patience: -"
+		patience_label.add_theme_color_override("font_color", SHIFT_STATUS_DEFAULT_COLOR)
+		patience_bar.value = 0.0
+		_patience_fill_style.bg_color = PATIENCE_CHILL_COLOR
+		return
+	var stage: int = clampi(int(customer.get("patience_stage", 0)), 0, 2)
+	var stage_name: String = PATIENCE_STAGE_NAMES[stage]
+	var stage_color: Color = PATIENCE_CHILL_COLOR
+	if stage == 1:
+		stage_color = PATIENCE_ANTSY_COLOR
+	elif stage >= 2:
+		stage_color = PATIENCE_LEVELED_COLOR
+	patience_label.text = "Patience: %s (%d/2)" % [stage_name, stage]
+	patience_label.add_theme_color_override("font_color", stage_color)
+	patience_bar.value = float(stage)
+	_patience_fill_style.bg_color = stage_color
+	patience_bar.tooltip_text = "Soft patience gauge: stage %d - %s. Pushing again at a higher stage slightly lowers persuasion odds, but never kicks the angler out." % [
+		stage,
+		stage_name,
+	]
+
+
+func _on_field_guide_toggle_pressed() -> void:
+	field_guide_panel.visible = not field_guide_panel.visible
+	field_guide_button.text = "Hide Field Guide" if field_guide_panel.visible else "Field Guide"
+
+
+func _on_field_guide_close_pressed() -> void:
+	field_guide_panel.visible = false
+	field_guide_button.text = "Field Guide"
+
+
+func _build_field_guide() -> void:
+	for child in field_guide_list.get_children():
+		field_guide_list.remove_child(child)
+		child.queue_free()
+	for fish_id in CatalogData.FISH:
+		var fish: Dictionary = CatalogData.FISH[fish_id]
+		field_guide_list.add_child(_build_field_guide_card(fish))
+
+
+func _build_field_guide_card(fish: Dictionary) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.090196, 0.137255, 0.180392, 1.0)
+	style.border_color = Color(0.235294, 0.333333, 0.4, 1.0)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	card.add_theme_stylebox_override("panel", style)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	card.add_child(margin)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	margin.add_child(box)
+
+	var title := Label.new()
+	title.text = str(fish.get("name", fish.get("id", "Fish")))
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(0.95, 0.82, 0.48, 1.0))
+	box.add_child(title)
+
+	var details := Label.new()
+	details.text = "Weather: %s\nClarity: %s  |  Depth: %s\nBodies: %s\nColors: %s\nBait: %s" % [
+		_join_display_names(fish.get("preferred_weather", []), {}),
+		_join_display_names(fish.get("preferred_clarity", []), {}),
+		str(fish.get("preferred_depth", "-")).capitalize(),
+		_join_display_names(fish.get("preferred_bodies", []), CatalogData.LURE_BODIES),
+		_join_display_names(fish.get("preferred_colors", []), CatalogData.LURE_COLORS),
+		_bait_name(str(fish.get("preferred_bait", ""))),
+	]
+	details.add_theme_font_size_override("font_size", 14)
+	details.add_theme_color_override("font_color", Color(0.86, 0.92, 0.97, 1.0))
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(details)
+	return card
+
+
+func _join_display_names(ids: Variant, lookup: Dictionary) -> String:
+	var names: PackedStringArray = []
+	for raw_id in ids:
+		var id: String = str(raw_id)
+		if lookup.has(id):
+			names.append(str(lookup[id]))
+		else:
+			names.append(id.capitalize())
+	return ", ".join(names) if not names.is_empty() else "-"
 
 
 func _set_controls_disabled(disabled: bool) -> void:

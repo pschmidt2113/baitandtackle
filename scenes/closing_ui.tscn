@@ -298,6 +298,106 @@ theme_override_font_sizes/font_size = 12
 text = "Pending orders: none"
 autowrap_mode = 3
 
+[node name="UpgradePanel" type="PanelContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="UpgradeMargin" type="MarginContainer" parent="Margin/MainVBox/UpgradePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="UpgradeVBox" type="VBoxContainer" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="UpgradeHeaderRow" type="HBoxContainer" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UpgradeTitle" type="Label" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 18
+text = "Shop Upgrades"
+
+[node name="UpgradeStatusLabel" type="Label" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeHeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "One-time upgrades - buy with cash tonight, active from the next shift."
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="UpgradeColumns" type="HBoxContainer" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="AeratorColumn" type="VBoxContainer" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="AeratorLabel" type="Label" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns/AeratorColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 13
+text = "Aerator - $80.00: overnight freshness decay 12 -> 4"
+autowrap_mode = 3
+
+[node name="AeratorButton" type="Button" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns/AeratorColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Buy $80.00"
+
+[node name="PrecisionScaleColumn" type="VBoxContainer" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="PrecisionScaleLabel" type="Label" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns/PrecisionScaleColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 13
+text = "Precision Scale - $55.00: 0.05 lb weigh-ins, +2 match when dialed in"
+autowrap_mode = 3
+
+[node name="PrecisionScaleButton" type="Button" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns/PrecisionScaleColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Buy $55.00"
+
+[node name="CoffeeUrnColumn" type="VBoxContainer" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="CoffeeUrnLabel" type="Label" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns/CoffeeUrnColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 0.97, 1)
+theme_override_font_sizes/font_size = 13
+text = "Coffee Urn - $40.00: +1 patience cushion during Counter"
+autowrap_mode = 3
+
+[node name="CoffeeUrnButton" type="Button" parent="Margin/MainVBox/UpgradePanel/UpgradeMargin/UpgradeVBox/UpgradeColumns/CoffeeUrnColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Buy $40.00"
+
 [node name="ActionRow" type="HBoxContainer" parent="Margin/MainVBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
